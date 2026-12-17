@@ -24,31 +24,26 @@ Dans le fichier `/timeline-generator/deployment/timelinegenerator/conf.json.temp
 Déclarer l'application dans la liste :
 <pre>
 {
-  "name": "net.atos~timelinegenerator~0.2.0",
-	"config": {
-	    "main" : "net.atos.entng.timelinegenerator.TimelineGenerator",
-	    "port" : 8099,
-	    "app-name" : "TimelineGenerator",
-	    "app-address" : "/timelinegenerator",
-	    "app-icon" : "timelinegenerator-large",
-	    "host": "${host}",
-	    "ssl" : $ssl,
-	    "userbook-host": "${host}",
-	    "integration-mode" : "HTTP",
-	    "app-registry.port" : 8012,
-	    "mode" : "${mode}",
-	    "entcore.port" : 8009
-       }
+  "name": "net.atos~timelinegenerator~${timelinegeneratorVersion}",
+  "config": {
+    "main" : "net.atos.entng.timelinegenerator.TimelineGenerator",
+    "port" : 8099,
+    "app-name" : "TimelineGenerator",
+    "app-address" : "/timelinegenerator",
+    "app-icon" : "timelinegenerator-large",
+    "app-type" : "END_USER",
+    "host": "${host}",
+    "ssl" : $ssl,
+    "userbook-host": "${host}",
+    "integration-mode" : "HTTP",
+    "app-registry.port" : 8012,
+    "mode" : "${mode}",
+    "entcore.port" : 8009
+  }
 }
 </pre>
 
-Associer une route d'entée à la configuration du module proxy intégré (`"name": "net.atos~timelinegenerator~0.2.0"`) :
-<pre>
-	{
-		"location": "/timelinegenerator",
-		"proxy_pass": "http://localhost:8099"
-	}
-</pre>
+Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/timelinegenerator` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).
 
 # Présentation du module
 
@@ -69,10 +64,11 @@ Les données du module sont stockées dans deux collections Mongo :
 
 ## Modèle serveur
 
-Le module serveur utilise 2 contrôleurs de déclaration :
+Le module serveur utilise 3 contrôleurs de déclaration :
 
 * `TimelineController` : Point d'entrée à l'application, Routage des vues, sécurité globale et déclaration de l'ensemble des comportements relatifs aux frises chronologiques (liste, création, modification, destruction et partage)
 * `EventController` : Sécurité des évènements et déclaration de l'ensemble des comportements relatifs aux évènements d'une frise chronologique (création, modification, destruction et récupération)
+* `FoldersController` : gestion des dossiers de frises (liste, création, modification, suppression)
 
 Les contrôleurs étendent les classes du framework Ent-core exploitant les CrudServices de base. Pour des manipulations spécifiques, des classes de Service sont utilisées :
 
@@ -82,6 +78,8 @@ Le module serveur met en œuvre deux évènements issus du framework Ent-core :
 
 * `TimelineGeneratorRepositoryEvents` : Logique de changement d'année scolaire
 * `TimelineGeneratorSearchingEvents` : Logique de recherche
+
+Le module s'intègre aussi à l'explorateur Ent-core : `TimelineGeneratorExplorerPlugin` publie les frises vers l'explorateur, et `ResourceBrokerListenerImpl` répond aux demandes d'informations sur les ressources reçues par le broker.
 
 Des jsonschemas permettent de vérifier les données reçues par le serveur, ils se trouvent dans le dossier "src/main/resources/jsonschema".
 
