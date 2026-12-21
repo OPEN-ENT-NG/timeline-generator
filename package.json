@@ -4,9 +4,9 @@
   "description": "Timeline tool for ENT Core.",
   "main": "gulpfile.js",
   "dependencies": {
-    "entcore": "dev",
+    "entcore": "npm:@edifice.io/infra-front@dev",
     "core-js": "2.4.1",
-    "entcore-toolkit": "dev"
+    "entcore-toolkit": "npm:@edifice.io/toolkit@dev"
   },
   "devDependencies": {
     "@types/core-js": "0.9.42",
